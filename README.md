@@ -14,11 +14,13 @@
 
 ## 功能
 
-- 用 MDX 寫文章，支援表格等 GitHub 風格的 Markdown
-- 建置時產生每一篇文章的靜態頁面
-- 自動產生文章目錄，桌機在側欄，手機在文章開頭
+- 首頁有最新文章、從入學到畢業的學期時間軸，以及四個分類
+- 所有文章依年份排列，可以從分類或標籤瀏覽
+- 全文搜尋，搜尋結果的網址可以分享
+- 文章頁有目錄、閱讀時間、系列文章、上一篇與下一篇，以及相關文章
 - 深色與淺色模式，預設跟隨系統設定
-- 每篇文章有自己的標題與描述，並提供 sitemap
+- RSS（`/feed.xml`）、sitemap，以及分享連結時的預覽圖
+- 用 MDX 寫文章，支援表格等 GitHub 風格的 Markdown；所有頁面在建置時產生
 
 ## 技術
 
@@ -60,7 +62,9 @@ npm run dev
 ---
 title: 文章標題
 date: 2026-06-07
-description: 顯示在首頁和搜尋結果的簡介
+description: 顯示在列表和搜尋結果的簡介
+category: reading
+tags: [貿易, 政治經濟]
 ---
 
 ## 第一個小標題
@@ -68,26 +72,35 @@ description: 顯示在首頁和搜尋結果的簡介
 內文
 ```
 
-三個欄位都要填，缺少時建置會失敗，並指出是哪個檔案。`##` 和 `###` 標題會自動加入文章目錄。
+| 欄位 | 說明 |
+| --- | --- |
+| `title`、`date`、`description` | 必填 |
+| `category` | 必填：`reading` 文獻筆記、`essays` 評論與心得、`semesters` 學期紀錄、`exchange` 交換生活 |
+| `tags` | 選填，寫新的標籤就會自動多一頁 |
+| `series` | 選填，名稱相同的文章會互相連結 |
+| `term`、`place` | 選填，學期回顧才需要，會出現在首頁的時間軸 |
+
+缺少必填欄位或分類寫錯時，建置會失敗，並指出是哪個檔案。`##` 和 `###` 標題會自動加入文章目錄。要增加分類，改 `src/lib/categories.ts`。
 
 ## 專案結構
 
 ```
-posts/               文章
+posts/                  文章
 src/
-├── app/             頁面、版面與 sitemap
-│   ├── component/   頁首、頁尾、主題切換
-│   └── posts/[slug] 文章頁
+├── app/                頁面、RSS、sitemap
+│   ├── component/      共用元件
+│   ├── posts/          所有文章、文章頁
+│   ├── categories/     分類
+│   ├── tags/           標籤
+│   ├── search/         搜尋頁
+│   └── globals.css     淺色與深色的顏色
 └── lib/
-    ├── posts.ts     讀取與排序文章
-    └── mdx.ts       轉換 MDX 並產生目錄
-tests/               Playwright 測試
+    ├── categories.ts   分類的名稱與說明
+    ├── posts.ts        讀取、排序和關聯文章
+    ├── search.ts       搜尋與排序結果
+    └── mdx.ts          轉換 MDX 並產生目錄
+tests/                  Playwright 測試
 ```
-
-## 未來規劃
-
-- [ ] 文章標籤與篩選
-- [ ] 全文搜尋
 
 ## 參考資料
 
