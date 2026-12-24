@@ -1,95 +1,109 @@
-import Link from 'next/link';
-import { allPosts, formatDate, type Post } from '@/lib/posts';
+import Link from 'next/link'
+import { CATEGORIES } from '@/lib/categories'
+import { allPosts, formatDate, postsInCategory, terms } from '@/lib/posts'
+import Band from './component/Band'
+import PostMeta from './component/PostMeta'
 
-const POSTS_PER_PAGE = 6;
+const RECENT = 4
 
-function PostCard(post: Post) {
-  return (
-    <div className="my-8 p-6 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-900 transition-all hover:shadow-md">
-      <h2 className="mb-2 text-xl font-bold">
-        <Link href={post.url} className="text-gray-900 hover:text-violet-600 dark:text-gray-100 dark:hover:text-violet-400 transition-colors">
-          {post.title}
-        </Link>
-      </h2>
-      <time dateTime={post.date} className="mb-3 block text-xs text-gray-500 dark:text-gray-400">
-        {formatDate(post.date)}
-      </time>
-      <div className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3">{post.description}</div>
-    </div>
-  )
-}
-
-
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>
-}) {
-  const totalPosts = allPosts.length;
-  const totalPages = Math.ceil(totalPosts / POSTS_PER_PAGE);
-
-
-  const rawPage = Math.trunc(Number((await searchParams).page)) || 1;
-  const currentPage = Math.max(1, Math.min(totalPages, rawPage));
-
-
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const endIndex = startIndex + POSTS_PER_PAGE;
-  const displayedPosts = allPosts.slice(startIndex, endIndex);
+export default function Home() {
+  const [latest, ...others] = allPosts
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 transition-colors duration-200">
-      <h1 className="mb-8 text-center text-2xl font-black tracking-wider text-gray-900 dark:text-gray-100">最新文章</h1>
-      
-
-      {totalPosts === 0 ? (
-        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-          <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-4.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293H13m-3.914-2.414a1 1 0 00-.707-.293L5.964 13H4" />
-          </svg>
-          <p className="text-sm">目前尚無文章，敬請期待！</p>
+    <>
+      <Band as="section">
+        <div className="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20">
+          <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl sm:leading-tight">
+            在師大東亞所讀書、交換、練習寫作
+          </h1>
+          <p className="mt-5 max-w-xl leading-relaxed">
+            這裡收錄文獻摘要、學期回顧，還有在北京與京都交換的紀錄。
+          </p>
         </div>
-      ) : (
-        <>
+      </Band>
 
-          <div className="space-y-4">
-            {displayedPosts.map((post) => (
-              <PostCard key={post.slug} {...post} />
-            ))}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section aria-labelledby="latest" className="py-14 sm:py-20">
+          <div className="mb-6 flex items-baseline justify-between">
+            <h2 id="latest" className="text-2xl font-black">最新文章</h2>
+            <Link href="/posts" className="py-2 text-sm font-medium text-accent hover:underline">
+              看全部 {allPosts.length} 篇
+            </Link>
           </div>
+          <div className="grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
+            <article className="bg-wash p-6 sm:p-10">
+              <PostMeta post={latest} />
+              <h3 className="mt-4 text-2xl font-black leading-snug sm:text-3xl sm:leading-snug">
+                <Link href={latest.url} className="transition-colors hover:text-accent">{latest.title}</Link>
+              </h3>
+              <p className="mt-4 leading-relaxed text-muted">{latest.description}</p>
+            </article>
+            <ol className="divide-y divide-line border-y border-line">
+              {others.slice(0, RECENT).map((post) => (
+                <li key={post.slug} className="py-4">
+                  <PostMeta post={post} />
+                  <h3 className="mt-1 font-bold leading-snug">
+                    <Link href={post.url} className="transition-colors hover:text-accent">{post.title}</Link>
+                  </h3>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-
-          {totalPages > 1 && (
-            <div className="mt-12 flex justify-between items-center border-t border-gray-100 dark:border-gray-900 pt-6">
-              {currentPage > 1 ? (
-                <Link
-                  href={`/?page=${currentPage - 1}`}
-                  className="px-4 py-2 text-sm font-medium text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-900 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/30 transition-colors"
+        <section aria-labelledby="terms" className="border-t border-line py-14 sm:py-20">
+          <h2 id="terms" className="text-2xl font-black">從入學到畢業</h2>
+          <p className="mt-2 text-muted">每個學期和假期結束時寫的回顧，照時間讀下來就是整段碩士生活。</p>
+          <ol className="mt-10 lg:grid lg:auto-cols-fr lg:grid-flow-col">
+            {terms.map((post) => {
+              const away = post.place !== '師大'
+              return (
+                <li
+                  key={post.slug}
+                  className="relative border-l border-line pb-6 pl-7 last:pb-0 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pr-3 lg:pt-6"
                 >
-                  ← prev
-                </Link>
-              ) : (
-                <div /> 
-              )}
-              
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                 {currentPage}  /  {totalPages} 
-              </span>
+                  {/* 實心是在外地交換的學期 */}
+                  <span aria-hidden="true" className="octagon absolute -left-2 top-1 h-4 w-4 bg-accent lg:-top-2 lg:left-0">
+                    {!away && <span className="octagon absolute inset-[3px] bg-paper" />}
+                  </span>
+                  <Link href={post.url} className="group flex items-baseline gap-4 lg:block">
+                    <span className="block w-24 font-display text-3xl leading-none transition-colors group-hover:text-accent">{post.term}</span>
+                    <span className={`block w-20 text-sm lg:mt-2 lg:w-auto ${away ? 'font-bold' : 'text-muted'}`}>{post.place}</span>
+                    <span className="sr-only">的回顧，</span>
+                    <time dateTime={post.date} className="font-display text-base text-muted">{formatDate(post.date)}</time>
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
 
-              {currentPage < totalPages ? (
-                <Link
-                  href={`/?page=${currentPage + 1}`}
-                  className="px-4 py-2 text-sm font-medium text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-900 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/30 transition-colors"
-                >
-                  next →
-                </Link>
-              ) : (
-                <div />
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </div>
+        <section aria-labelledby="categories" className="border-t border-line py-14 sm:py-20">
+          <h2 id="categories" className="mb-8 text-2xl font-black">依分類閱讀</h2>
+          <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
+            {CATEGORIES.map(({ slug, name, description }) => {
+              const posts = postsInCategory(slug)
+              return (
+                <section key={slug} aria-labelledby={`category-${slug}`}>
+                  <h3 id={`category-${slug}`} className="text-xl font-bold">
+                    <Link href={`/categories/${slug}`} className="transition-colors hover:text-accent">
+                      {name} <span className="font-display text-2xl font-normal text-accent">{posts.length}</span>
+                    </Link>
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">{description}</p>
+                  <ul className="mt-4 divide-y divide-line border-t border-line">
+                    {posts.slice(0, 3).map((post) => (
+                      <li key={post.slug}>
+                        <Link href={post.url} className="block py-3 leading-snug transition-colors hover:text-accent">{post.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+    </>
   )
 }

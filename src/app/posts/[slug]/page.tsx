@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { renderPost, type TocItem } from '@/lib/mdx'
-import { allPosts, formatDate, getPost } from '@/lib/posts'
+import { renderPost } from '@/lib/mdx'
+import { allPosts, getPost, postsInSeries, relatedPosts, type Post } from '@/lib/posts'
+import { SITE_URL } from '@/lib/site'
+import PostMeta from '../../component/PostMeta'
+import Tags from '../../component/Tags'
+import Toc from '../../component/Toc'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -12,21 +17,23 @@ export const generateStaticParams = () => allPosts.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug)
   if (!post) return {}
-  const { title, description, date, url } = post
+  const { title, description, date, url, tags } = post
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: 'article', title, description, url, publishedTime: date },
+    openGraph: { type: 'article', title, description, url, publishedTime: date, tags, images: '/images/og.jpg' },
   }
 }
 
-function TocLinks({ toc, className }: { toc: TocItem[]; className: (item: TocItem) => string }) {
-  return toc.map((item) => (
-    <a key={item.id} href={`#${item.id}`} className={className(item)}>
-      {item.text}
-    </a>
-  ))
+function Neighbor({ post, label, className = '' }: { post?: Post; label: string; className?: string }) {
+  if (!post) return <span />
+  return (
+    <Link href={post.url} className={`group block py-5 ${className}`}>
+      <span className="text-sm text-muted">{label}</span>
+      <span className="mt-1 block font-bold [text-wrap:balance] leading-snug transition-colors group-hover:text-accent">{post.title}</span>
+    </Link>
+  )
 }
 
 export default async function PostPage({ params }: Props) {
@@ -34,64 +41,100 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound()
 
   const { content, toc } = await renderPost(post.body)
+  const index = allPosts.indexOf(post)
+  const series = post.series ? postsInSeries(post.series) : []
+  const related = relatedPosts(post)
+  const structured = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    datePublished: post.date,
+    description: post.description,
+    url: SITE_URL + post.url,
+    author: { '@type': 'Person', name: 'Rochelle Wang' },
+  }
 
   return (
-    <div className="mx-auto max-w-2xl lg:max-w-5xl px-4 py-8 transition-colors duration-200">
-      <div className="flex flex-col lg:flex-row lg:space-x-12">
-
-        {/* 主體：內文與手機版置頂目錄 */}
-        <article className="w-full min-w-0 lg:max-w-2xl flex-grow order-1">
-          <div className="mb-8 text-center lg:text-left">
-            <time dateTime={post.date} className="text-xs text-gray-500 dark:text-gray-400">
-              {formatDate(post.date)}
-            </time>
-            <h1 className="mt-2 text-3xl font-black text-gray-900 dark:text-gray-100 tracking-tight [overflow-wrap:anywhere]">
-              {post.title}
-            </h1>
-          </div>
+    <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }}
+      />
+      <div className="lg:grid lg:grid-cols-[minmax(0,42rem)_15rem] lg:justify-center lg:gap-x-20">
+        <article className="min-w-0">
+          <header className="border-b border-line pb-8 pt-12 sm:pt-16">
+            <PostMeta post={post} />
+            <h1 className="mt-3 text-3xl font-black leading-snug [overflow-wrap:anywhere] sm:text-4xl sm:leading-snug">{post.title}</h1>
+          </header>
 
           {toc.length > 0 && (
-            <div className="block lg:hidden mb-8 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-900">
-              <p className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3">文章快速導覽</p>
-              <nav aria-label="文章快速導覽" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <TocLinks
-                  toc={toc}
-                  className={({ level }) =>
-                    `text-gray-600 dark:text-gray-400 hover:text-violet-600 transition-colors ${
-                      level === 3 ? 'ps-3 text-xs' : 'text-sm font-medium'
-                    }`
-                  }
-                />
-              </nav>
-            </div>
+            <details className="border-b border-line py-4 lg:hidden">
+              <summary className="cursor-pointer py-1 font-bold">文章目錄</summary>
+              <div className="pt-3">
+                <Toc toc={toc} label="文章快速導覽" />
+              </div>
+            </details>
           )}
 
-          <div className="prose prose-gray dark:prose-invert max-w-none
-            prose-headings:scroll-mt-24 prose-headings:font-bold
-            prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h2:border-b prose-h2:border-gray-100 dark:prose-h2:border-gray-900 prose-h2:pb-2
-            prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
-            prose-p:text-gray-600 dark:prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-6">
+          <div className="prose max-w-none pt-8 prose-headings:font-bold prose-h2:mb-4 prose-h2:mt-12 prose-h2:text-2xl prose-h3:mb-2 prose-h3:mt-8 prose-h3:text-xl">
             {content}
           </div>
+
+          <footer className="mt-12">
+            <Tags tags={post.tags.map((name) => ({ name }))} />
+
+            {series.length > 1 && (
+              <nav aria-label="系列文章" className="mt-10 bg-wash p-6">
+                <h2 className="font-bold">系列：{post.series}</h2>
+                <ol className="mt-3">
+                  {series.map((item) => {
+                    // 標題開頭和系列名稱相同，列出來時省略
+                    const title = item.title.replace(post.series!, '')
+                    return (
+                      <li key={item.slug}>
+                        {item === post ? (
+                          <span aria-current="page" className="block py-2 font-bold text-accent">{title}（這一篇）</span>
+                        ) : (
+                          <Link href={item.url} className="block py-2 hover:text-accent">{title}</Link>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+              </nav>
+            )}
+
+            <nav aria-label="上一篇與下一篇" className="mt-10 grid border-y border-line sm:grid-cols-2 sm:gap-8">
+              <Neighbor post={allPosts[index + 1]} label="上一篇" />
+              <Neighbor post={allPosts[index - 1]} label="下一篇" className="border-t border-line sm:border-t-0 sm:text-right" />
+            </nav>
+          </footer>
         </article>
 
-        {/* 桌機版側欄目錄 */}
         {toc.length > 0 && (
-          <aside className="hidden lg:block w-56 flex-shrink-0 sticky top-24 self-start max-h-[calc(100vh-8rem)] overflow-y-auto border-l border-gray-100 dark:border-gray-900 ps-4 order-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4">文章目錄</p>
-            <nav aria-label="文章目錄" className="space-y-2">
-              <TocLinks
-                toc={toc}
-                className={({ level }) =>
-                  `block transition-colors duration-150 text-gray-600 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 ${
-                    level === 3 ? 'ps-4 text-xs' : 'text-sm font-medium'
-                  }`
-                }
-              />
-            </nav>
+          <aside className="sticky top-24 mt-16 hidden max-h-[calc(100vh-8rem)] self-start overflow-y-auto lg:block">
+            <p className="mb-3 font-bold">文章目錄</p>
+            <Toc toc={toc} label="文章目錄" />
           </aside>
         )}
       </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related" className="mx-auto mt-16 max-w-[62rem]">
+          <h2 id="related" className="mb-6 text-xl font-black">相關文章</h2>
+          <ul className="grid gap-8 md:grid-cols-3">
+            {related.map((item) => (
+              <li key={item.slug} className="border-t-2 border-accent pt-4">
+                <PostMeta post={item} />
+                <h3 className="mt-2 font-bold leading-snug">
+                  <Link href={item.url} className="transition-colors hover:text-accent">{item.title}</Link>
+                </h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

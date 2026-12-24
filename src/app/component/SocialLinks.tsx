@@ -1,8 +1,6 @@
-import React from "react";
-
 const socialLinks = [
   {
-    title: "rochelleWang",
+    title: "rochelwang1205",
     path: "https://github.com/rochelwang1205",
     icon: (
       <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -17,7 +15,7 @@ const socialLinks = [
     icon: (
       <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <title>Twitter</title>
-        <path d="M18.9014 0H22.5816L14.5415 8.4718L24 20H16.5941L10.7935 13.0082L4.15631 20H0.473926L9.07356 10.9385L0 0H7.59394L12.8372 6.39077L18.9014 0ZM17.6098 17.9692H19.649L6.48589 1.9241H4.29759L17.6098 17.9692Z" fill="black"/>
+        <path d="M18.9014 0H22.5816L14.5415 8.4718L24 20H16.5941L10.7935 13.0082L4.15631 20H0.473926L9.07356 10.9385L0 0H7.59394L12.8372 6.39077L18.9014 0ZM17.6098 17.9692H19.649L6.48589 1.9241H4.29759L17.6098 17.9692Z"/>
       </svg>
     ),
   },
@@ -35,18 +33,15 @@ const socialLinks = [
 
 export default function SocialLinks() {
   return (
-    <div className="flex flex-col md:flex-row gap-4 justify-center">
+    <ul className="space-y-1">
       {socialLinks.map((link) => (
-        <a
-          key={link.title}
-          href={link.path}
-          target="_blank"
-          className="text-link text-xs text-black hover:text-gray-400 flex items-center justify-center gap-1"
-        >
-          <span className="h-6 w-6 ">{link.icon}</span>
-          <span>{link.title}</span>
-        </a>
+        <li key={link.title}>
+          <a href={link.path} className="flex min-h-9 items-center gap-2 hover:underline">
+            <span className="h-5 w-5 shrink-0 fill-current">{link.icon}</span>
+            <span className="[overflow-wrap:anywhere]">{link.title}</span>
+          </a>
+        </li>
       ))}
-    </div>
-  );
+    </ul>
+  )
 }
