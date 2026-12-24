@@ -1,6 +1,6 @@
 import React from "react";
 import SocialLinks from "./SocialLinks";
-import backgroundImage from 'public/images/Rochelle-Blog_web-footer-visual_1920-400px.png'
+import backgroundImage from 'public/images/Rochelle-Blog_web-footer-visual_1920-400px.webp'
 
 export default function Footer() {
   return (
