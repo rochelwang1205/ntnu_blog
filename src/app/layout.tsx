@@ -4,12 +4,15 @@ import './globals.css'
 import Header from "./component/Header";
 import Footer from "./component/Footer";
 import { Providers } from './providers';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Rochelle Graduate Life',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: 'Life of DEAS in NTNU',
+  openGraph: { siteName: SITE_NAME, locale: 'zh_TW', type: 'website' },
 }
 
 export default function RootLayout({

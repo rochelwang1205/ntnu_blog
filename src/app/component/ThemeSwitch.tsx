@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { useTheme } from 'next-themes'
 import { Switch } from '@headlessui/react'
 import { SunIcon, MoonIcon } from '@heroicons/react/24/solid' 
@@ -9,16 +9,16 @@ function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ')
 }
 
-export default function ThemeSwitch() {
-  const { theme, setTheme, resolvedTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+const noopSubscribe = () => () => {}
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+/** 伺服器端不知道使用者的主題，所以 hydration 完成後才回傳 true。 */
+const useMounted = () => useSyncExternalStore(noopSubscribe, () => true, () => false)
+
+export default function ThemeSwitch() {
+  const { setTheme, resolvedTheme } = useTheme()
+  const mounted = useMounted()
 
   if (!mounted) {
-
     return <div className="w-11 h-6" />
   }
 
@@ -57,7 +57,7 @@ export default function ThemeSwitch() {
           aria-hidden="true"
         >
 
-          <SunIcon className="h-3 w-3 text-yellow-600" />
+          <MoonIcon className="h-3 w-3 text-yellow-600" />
         </span>
       </span>
     </Switch>

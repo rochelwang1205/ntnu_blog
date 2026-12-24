@@ -1,3 +1,4 @@
+import typography from '@tailwindcss/typography'
 import type { Config } from 'tailwindcss'
 
 const config: Config = {
@@ -9,6 +10,14 @@ const config: Config = {
   darkMode: 'class',
   theme: {
     extend: {
+      typography: {
+        DEFAULT: {
+          css: {
+            // 中文不適合斜體，也不要自動加上原文沒有的引號
+            blockquote: { fontStyle: 'normal', fontWeight: 'inherit', quotes: 'none' },
+          },
+        },
+      },
       // backgroundImage: {
       //   'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
       //   'gradient-conic':
@@ -21,6 +30,6 @@ const config: Config = {
       decimal: 'decimal',
     }
   },
-  plugins: [],
+  plugins: [typography],
 }
 export default config

@@ -1,6 +1,5 @@
-import { allPosts, Post } from 'contentlayer/generated';
-import { compareDesc, format, parseISO } from 'date-fns';
 import Link from 'next/link';
+import { allPosts, formatDate, type Post } from '@/lib/posts';
 
 const POSTS_PER_PAGE = 6;
 
@@ -13,32 +12,30 @@ function PostCard(post: Post) {
         </Link>
       </h2>
       <time dateTime={post.date} className="mb-3 block text-xs text-gray-500 dark:text-gray-400">
-        {format(parseISO(post.date), 'LLLL d, yyyy')}
+        {formatDate(post.date)}
       </time>
-      <div className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3">{post.description || "點擊閱讀更多..." }</div>
+      <div className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3">{post.description}</div>
     </div>
   )
 }
 
 
-export default function Home({
+export default async function Home({
   searchParams,
 }: {
-  searchParams: { page?: string }
+  searchParams: Promise<{ page?: string }>
 }) {
-
-  const sortedPosts = allPosts.sort((a, b) => compareDesc(new Date(a.date), new Date(b.date)))
-  const totalPosts = sortedPosts.length;
+  const totalPosts = allPosts.length;
   const totalPages = Math.ceil(totalPosts / POSTS_PER_PAGE);
 
 
-  const rawPage = Number(searchParams.page) || 1;
+  const rawPage = Math.trunc(Number((await searchParams).page)) || 1;
   const currentPage = Math.max(1, Math.min(totalPages, rawPage));
 
 
   const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
   const endIndex = startIndex + POSTS_PER_PAGE;
-  const displayedPosts = sortedPosts.slice(startIndex, endIndex);
+  const displayedPosts = allPosts.slice(startIndex, endIndex);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 transition-colors duration-200">
@@ -56,8 +53,8 @@ export default function Home({
         <>
 
           <div className="space-y-4">
-            {displayedPosts.map((post, idx) => (
-              <PostCard key={idx} {...post} />
+            {displayedPosts.map((post) => (
+              <PostCard key={post.slug} {...post} />
             ))}
           </div>
 

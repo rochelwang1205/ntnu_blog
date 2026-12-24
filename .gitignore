@@ -36,9 +36,6 @@ yarn-error.log*
 next-env.d.ts
 
 
-# contentlayer
-.contentlayer
-
 # Playwright
 node_modules/
 /test-results/
